@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鸿蒙案例图谱 · 73 个官方实践案例一站式检索</title>
+<meta name="description" content="把鸿蒙开发实践中心的 73 个官方实践案例整理成可按技术栈、业务场景、难度、时长筛选的索引页，一键跳转案例详情与代码仓。">
+<style>
+  :root{
+    --bg:#070b14;
+    --panel:rgba(255,255,255,.038);
+    --panel-2:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.16);
+    --fg:#e6ecf5;
+    --fg-dim:#8b9ab0;
+    --fg-faint:#5d6b80;
+    --accent:#5b9dff;
+    --accent-2:#a78bfa;
+    --accent-3:#34d399;
+    --warn:#fbbf24;
+    color-scheme:dark;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1100px 620px at 12% -8%, rgba(91,157,255,.16), transparent 62%),
+      radial-gradient(900px 560px at 92% 4%, rgba(167,139,250,.14), transparent 60%),
+      radial-gradient(760px 520px at 50% 108%, rgba(52,211,153,.09), transparent 64%),
+      var(--bg);
+    color:var(--fg);
+    min-height:100vh;
+    line-height:1.6;
+    padding:0 0 72px;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1260px,calc(100% - 40px));margin:0 auto}
+
+  /* ---------- header ---------- */
+  header{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--fg-dim);letter-spacing:.14em;text-transform:uppercase}
+  .brand i{width:9px;height:9px;border-radius:50%;background:var(--accent-3);box-shadow:0 0 0 4px rgba(52,211,153,.14);animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.5;transform:scale(.82)}50%{opacity:1;transform:scale(1.14)}}
+  h1{margin-top:14px;font-size:clamp(28px,4.4vw,46px);line-height:1.16;font-weight:800;letter-spacing:-.01em}
+  h1 span{background:linear-gradient(104deg,#7fb4ff,#a78bfa 46%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{margin-top:14px;max-width:74ch;color:var(--fg-dim);font-size:15px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 16px;min-width:118px}
+  .stat b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat span{font-size:12px;color:var(--fg-faint);letter-spacing:.06em}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{position:sticky;top:0;z-index:20;padding:16px 0 14px;margin-bottom:8px;
+    background:linear-gradient(180deg,rgba(7,11,20,.96),rgba(7,11,20,.86) 70%,transparent);
+    backdrop-filter:blur(14px)}
+  .search-row{display:flex;gap:10px;flex-wrap:wrap}
+  .search{flex:1 1 320px;position:relative}
+  .search input{
+    width:100%;padding:13px 15px 13px 42px;border-radius:12px;border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.05);color:var(--fg);font-size:15px;font-family:inherit;outline:none;transition:.18s
+  }
+  .search input::placeholder{color:var(--fg-faint)}
+  .search input:focus{border-color:rgba(91,157,255,.6);background:rgba(91,157,255,.07);box-shadow:0 0 0 4px rgba(91,157,255,.1)}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;opacity:.45}
+  .sort{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .sort button{
+    border:0;background:transparent;color:var(--fg-dim);font:inherit;font-size:13px;
+    padding:8px 14px;border-radius:9px;cursor:pointer;transition:.16s
+  }
+  .sort button:hover{color:var(--fg)}
+  .sort button.on{background:rgba(91,157,255,.18);color:#cfe2ff}
+
+  .facets{margin-top:12px;display:grid;gap:8px}
+  .facet{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .facet > em{
+    font-style:normal;font-size:11px;letter-spacing:.12em;color:var(--fg-faint);
+    text-transform:uppercase;padding-top:7px;min-width:56px;flex:0 0 auto
+  }
+  .chip{
+    border:1px solid var(--line);background:var(--panel);color:var(--fg-dim);
+    font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer;
+    transition:.16s;white-space:nowrap
+  }
+  .chip:hover{color:var(--fg);border-color:var(--line-strong);background:var(--panel-2)}
+  .chip.on{background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.55);color:#e2d9ff}
+  .chip b{font-weight:600;opacity:.55;margin-left:5px;font-variant-numeric:tabular-nums}
+  .reset{
+    border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:var(--warn);
+    font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer
+  }
+  .reset[hidden]{display:none}
+
+  /* ---------- results ---------- */
+  .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:22px 0 14px;color:var(--fg-faint);font-size:13px}
+  .meta strong{color:var(--fg);font-size:14px;font-weight:600}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+
+  article{
+    position:relative;display:flex;flex-direction:column;gap:12px;
+    padding:20px 20px 16px;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+    transition:transform .2s,border-color .2s,box-shadow .2s;
+    overflow:hidden
+  }
+  article::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent);
+    opacity:0;transition:.24s
+  }
+  article:hover{transform:translateY(-3px);border-color:var(--line-strong);box-shadow:0 18px 44px rgba(3,7,16,.55)}
+  article:hover::before{opacity:.9}
+  .card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px}
+  .badge{padding:3px 9px;border-radius:6px;border:1px solid;letter-spacing:.02em;font-weight:600}
+  .badge.lv-入门{color:#7ee7c0;border-color:rgba(126,231,192,.34);background:rgba(52,211,153,.12)}
+  .badge.lv-进阶{color:#ffd479;border-color:rgba(255,212,121,.32);background:rgba(251,191,36,.12)}
+  .badge.dur{color:var(--fg-dim);border-color:var(--line);background:transparent;font-weight:500}
+  .scene{color:var(--fg-faint);margin-left:auto}
+  article h2{font-size:16.5px;line-height:1.42;font-weight:650;letter-spacing:-.005em}
+  article h2 a{border-bottom:1px solid transparent;transition:.18s}
+  article h2 a:hover{border-bottom-color:rgba(127,180,255,.6);color:#cfe2ff}
+  .desc{font-size:13.2px;color:var(--fg-dim);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .tags span{font-size:11.5px;color:#9db3d0;background:rgba(91,157,255,.1);border:1px solid rgba(91,157,255,.2);padding:3px 9px;border-radius:6px}
+  .actions{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+  .actions a{
+    flex:1;text-align:center;font-size:12.5px;padding:8px 10px;border-radius:9px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg-dim);transition:.16s
+  }
+  .actions a:hover{color:var(--fg);border-color:var(--line-strong);background:rgba(255,255,255,.07)}
+  .actions a.primary{color:#cfe2ff;border-color:rgba(91,157,255,.38);background:rgba(91,157,255,.14)}
+  .actions a.primary:hover{background:rgba(91,157,255,.24)}
+
+  .empty{padding:70px 20px;text-align:center;color:var(--fg-faint)}
+  .empty b{display:block;color:var(--fg-dim);font-size:16px;margin-bottom:6px}
+
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--fg-faint);font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:#8fb6f0}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:600px){
+    .wrap{width:calc(100% - 26px)}
+    header{padding-top:30px}
+    .grid{grid-template-columns:1fr}
+    .facet > em{min-width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i></i>HarmonyOS Practice Case Atlas</div>
+    <h1>鸿蒙案例图谱<br><span>73 个官方实践案例，按技术栈与场景检索</span></h1>
+    <p class="lede">
+      数据抓取自华为云「鸿蒙开发实践中心」的公开案例接口。把散落在列表页里的案例整理成可交叉筛选的索引：
+      按技术栈、业务场景、难度、时长组合过滤，输入关键词搜索标题与简介，一键跳转案例详情或直接打开 GitCode 代码仓。
+      全部数据随页面内联加载，无需后端。
+    </p>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">—</b><span>案例总数</span></div>
+      <div class="stat"><b id="sRepos">—</b><span>带代码仓</span></div>
+      <div class="stat"><b id="sTags">—</b><span>技术标签</span></div>
+      <div class="stat"><b id="sScene">—</b><span>业务场景</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-row">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜索案例标题、简介、技术标签…" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="sort" id="sort">
+        <button data-sort="default" class="on">默认</button>
+        <button data-sort="title">标题</button>
+        <button data-sort="level">难度</button>
+        <button data-sort="duration">时长</button>
+      </div>
+    </div>
+    <div class="facets">
+      <div class="facet" id="facetScene"><em>场景</em></div>
+      <div class="facet" id="facetLevel"><em>难度</em></div>
+      <div class="facet" id="facetDuration"><em>时长</em></div>
+      <div class="facet" id="facetTag"><em>技术栈</em></div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div><strong id="shown">0</strong> / <span id="all">0</span> 个案例</div>
+    <button class="reset" id="reset" hidden>清空筛选</button>
+  </div>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+  <div class="empty" id="empty" hidden><b>没有匹配的案例</b>换个关键词或清空筛选条件试试。</div>
+
+  <footer>
+    <div>案例数据来自 <a href="https://harmonybp.developer.huaweicloud.com/cases" target="_blank" rel="noopener">鸿蒙开发实践中心</a>；代码仓归属 <a href="https://gitcode.com/harmony-practice-center" target="_blank" rel="noopener">harmony-practice-center</a>。</div>
+    <div>单文件静态页 · 无外部依赖 · 数据内联</div>
+  </footer>
+</div>
+
+<script id="data" type="application/json">[{"id":"8064f6e996cd42d3b20bb88f8a96ade5","title":"单词打卡学习：鸿蒙端云一体实践","desc":"用 ArkTS 和 Appwrite 自托管 Functions 构建卡片式单词打卡应用，支持闪卡学习、看词选义测试、进度条与连续打卡，掌握 NoSQL 文档数据库与自托管部署。","duration":">=60min","level":"进阶","scene":"教育学习","tags":["ArkTS","云函数","端云同步","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/word-check-in.git"},{"id":"4e4386ef996d4d258cdaabdcb020242b","title":"代码实验室：看懂算法的每一步","desc":"用 AI 对话制作鸿蒙算法学习元服务，覆盖四类数据结构、三种排序和三种设计模式，共十个模块。数据结构与排序支持统一步骤回放和状态还原，设计模式展示静态角色关系，并提供 Python/Java 核心代码对照，端侧本地运行。","duration":">=60min","level":"入门","scene":"教育学习","tags":["ArkTS","ArkUI","Canvas","AI算法"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-algorithm.git"},{"id":"18f755e68ca24c298b5efb8533ef6a44","title":"云同步待办清单：鸿蒙端云一体实战","desc":"用 ArkTS、APIG、FunctionGraph 与 RDS MySQL 构建可多端同步的鸿蒙待办清单。可在云端工作区或本地运行 App，按编号完成控制台准备，选择 Agent 或手动部署云函数，再交给 AI 配置网关和验证登录、任务读写及轮询同步。","duration":">=120min","level":"进阶","scene":"工具应用","tags":["APIG","ArkTS","云函数","端云同步","数据持久化","分布式"],"repo":"https://gitcode.com/harmony-practice-center/todo_list.git"},{"id":"9a45d28ba7e6468294cd5aace178b0d2","title":"朗读助手：语音合成与识别","desc":"一个纯端侧、无需额外 SDK 的鸿蒙语音应用：输入文字即可用 CoreSpeechKit 语音合成朗读，点一下就能语音输入转文字，内置 5 篇儿童故事一键播放。全程调用系统内置 CoreSpeechKit，0.5–1 小时从零跑通 TTS + ASR 双向语音闭环。","duration":"30min","level":"入门","scene":"工具应用","tags":["ArkTS","小艺AI","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-voice-assistant.git"},{"id":"feb8a5078dfc4c67a758e46030b65590","title":"冒险大转盘：用 AI 构建鸿蒙元服务","desc":"先体验朋友聚会的真心话大冒险转盘，再从空项目用 AI 对话完成任务确认、2.5D 转盘、同局去重、本地任务库与文件迁移。无需服务器，保留清楚的操作、数据与检查规则。","duration":"30min","level":"入门","scene":"游戏娱乐","tags":["ArkTS","元服务","ArkUI","Canvas","数据持久化"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-AdventureWheel"},{"id":"b5ac967624594fb1bf1b8ec0ce00dbd5","title":"像素画板","desc":"用 AI 对话构建离线鸿蒙像素创作元服务，完成 32×32 绘画、四种工具、模板、撤销重做及本地画廊。","duration":"30min","level":"入门","scene":"工具应用","tags":["ArkTS","元服务","图片处理","ArkUI","数据持久化"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-pixel-paint.git"},{"id":"c94b4446069041cf96510cfd73ad40d1","title":"四时集：多场景鸿蒙元服务实践","desc":"用 AI 分阶段构建餐饮、酒店、宠物与书单四场景，掌握原生导航、筛选、规格计价和本地登记闭环。","duration":">=60min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI","AI算法"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-multi-server.git"},{"id":"8f1c175f6e684b14891afdc0ad406aa7","title":"智能家居家庭控制台","desc":"通过 AI 对话制作原生鸿蒙元服务，用等距客厅体验六个示例设备的开关、灯光明暗、窗帘阳光与空调温控。离线示例设备，状态在当前进程内保存。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","元服务","ArkUI","Canvas"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-smarthome.git"},{"id":"49c8d5e5db8044e48dbb0c55f0db1491","title":"灵感记——支持多媒体数据的灵感笔记","desc":"用鸿蒙应用记录灵感，支持文字、图片和录音。内容先保存在本地，登录后可与云端同步。案例展示如何用码道梳理需求、拆分任务并验证端云同步。","duration":">=120min","level":"进阶","scene":"工具应用","tags":["ArkTS","媒体播放","端云同步","网络请求","数据持久化"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-Inspiration-Note.git"},{"id":"e0e8acc25fcb4590a70fe7823a00a165","title":"用OBS打造个人云相册app","desc":"基于 HarmonyOS 与华为云 OBS 构建照片视频云备份，学习 Header 签名、逐文件上传、备份记录和云端预览。","duration":">=60min","level":"进阶","scene":"工具应用","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-OBSCloudAlbum"},{"id":"51c344d4920c45309861a5ef2de717e1","title":"星海国际机场导航元服务","desc":"通过 AI 对话运行虚构机场的本地导览元服务，再从空项目构建自己的版本，学习原生页面、本地地图、安检约束寻路、手动指引与中英双语。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","元服务","ArkUI","Canvas","AI算法"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-airport-guide.git"},{"id":"bff1556a1ad24181be82eba6f77b1ed9","title":"鸿蒙端云一体员工签到 App","desc":"使用 HarmonyOS ArkTS、Node.js + Express + MySQL 构建端云协同的员工签到系统，通过 CodeArts Agent 从一句话需求自动生成 PRD/HLD 文档、端侧代码、后端服务并完成部署联调。","duration":">=60min","level":"进阶","scene":"商务会务","tags":["ArkTS","端云同步","AI算法","网络请求","数据持久化"],"repo":"https://gitcode.com/harmony-practice-center/check-in.git"},{"id":"4717c2923d864a3391629de2c70c4025","title":"影院选座：用 AI 构建鸿蒙元服务","desc":"用分阶段 AI 对话构建 ArkTS 与 ArkUI影院选座元服务，完成影片与场次选择、推荐连座、分区计价、核对与模拟完成，适配手机和折叠屏展开布局。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","元服务","推荐连座","状态管理","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-movie-seat-selection.git"},{"id":"09441243b98f4e12bf14cc7c2d1aebec","title":"个人记账本：鸿蒙端云一体记账与云端聚合统计","desc":"用 ArkTS 构建端侧三 Tab 记账 App（记账 / 明细 / 统计），云侧在华为云 ECS 自托管 Appwrite 1.9：6 个 node-16 零依赖云函数负责注册 / 登录 / 增删查与 get-stats 云端聚合，账目存入 account_book_db 的 users / transactions 集合；端侧只带公开项目 ID 调 executions 接口，业务校验与分类占比计算全部收口云端。附幂等初始化与一键部署脚本，verify-api 19 项端到端验收全绿。快速体验约 90 分钟，按已有 ECS 与 Appwrite 环境估算。","duration":">=60min","level":"进阶","scene":"金融理财","tags":["ArkTS","云函数","端云同步","数据持久化"],"repo":"https://gitcode.com/harmony-practice-center/account_book.git"},{"id":"c0043e1e9d0240d19c23fa2556d5ecfc","title":"数独小游戏：ArkUI 端侧开发","desc":"用 ArkTS 与 ArkUI 构建可通关记录进度的数独小游戏，掌握声明式 UI 渲染 9×9 棋盘、确定性题库生成与本地文件持久化，全程离线运行。","duration":"30min","level":"入门","scene":"游戏娱乐","tags":["ArkTS","ArkUI","数据持久化"],"repo":"https://gitcode.com/harmony-practice-center/Harmony-APP-sudoku.git"},{"id":"c5f78fbd5a5e48d98857520b3c8f6565","title":"公交出行应用模板","desc":"学习公交资讯、线路查询与乘车码页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-bustravel"},{"id":"ee08ba32e1f14631b37a4596f8011d29","title":"计算器应用模板","desc":"学习计算器、日期工具与输入状态的组件组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"工具应用","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-calculator"},{"id":"3314b7fde63748f686db00773b02034e","title":"万年历应用模板","desc":"学习日期切换、黄历与日程页面的数据组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"工具应用","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Calendar"},{"id":"acc8d78ab30f478b9690bcced23509ad","title":"汽车美容应用模板","desc":"学习汽车服务、门店与车辆信息的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-car-beauty-care"},{"id":"982401d7337a49e2a00e2969e023ad64","title":"儿童教育应用模板","desc":"学习内容分类、课程专辑与个人中心的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"教育学习","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-children-education"},{"id":"09743ca84bf640df9cee917ab4a0d64e","title":"学习课程应用模板","desc":"学习课程目录、播放入口与收藏状态的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"教育学习","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Course"},{"id":"524db4efe98a4f6e9e801ca0a17f56c2","title":"社交通讯应用模板","desc":"学习会话、通讯录与个人中心的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"社交与内容","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Community"},{"id":"a53e8c51fbad468ea968f12291793082","title":"综合商城应用模板","desc":"学习商品分类、购物车与订单页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"商城购物","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-ComprehensiveMall"},{"id":"26c075bf9d3b4d92b83e584577376376","title":"企业招聘应用模板","desc":"浏览企业介绍、职位列表和详情，学习招聘页面与演示数据的组织。","duration":"30min","level":"入门","scene":"商务会务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-enterprise-recruitment"},{"id":"81e020a8433249cf9e08e19955b0ae60","title":"备考题库应用模板","desc":"学习题目、答题状态与课程页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":">=60min","level":"进阶","scene":"教育学习","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Exam"},{"id":"26a52f7a1a3c4f95ab4de7098cce498d","title":"运动健身应用模板","desc":"学习课程、计划与运动记录的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"健康运动","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-ExerciseAndFitness"},{"id":"d031d6ef26da41969872365ac98b11d3","title":"快递物流应用模板","desc":"学习服务点、寄件入口与订单列表的数据组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Express"},{"id":"bd1e412abe3b4b0ea2a14e9be6fe0e6d","title":"金融理财应用模板","desc":"学习理财产品、风险展示与持仓页面的数据组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"金融理财","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-FinancialManagement"},{"id":"8ec7ea20edc745988febb3d25f471aef","title":"综合酒店应用模板","desc":"学习酒店房型、日期与会员页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-FullServiceHotel"},{"id":"84b897157995401889dafa6b53f46b59","title":"政务服务应用模板","desc":"学习常用政务服务、管理页与云函数目录的组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"政务服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-GovernmentService"},{"id":"c5e9e08d69974fc0a5af0364d36002ed","title":"健康管理应用模板","desc":"学习健康数据录入、指标与报告页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"医疗健康","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-HealthManagement"},{"id":"c355fe48acdf4b29bffc0853fef64917","title":"民宿预订应用模板","desc":"学习民宿搜索、详情与订单入口的页面组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-HomeStay"},{"id":"82109653d1a7487ea67d47cee81ccbc9","title":"贷款业务应用模板","desc":"学习额度展示、申请入口与个人中心的页面组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"金融理财","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Loans"},{"id":"86a6db3759454a5194111b72142c0889","title":"记账组件骨架模板","desc":"学习账单录入、资产类型和组件接入。","duration":"30min","level":"入门","scene":"金融理财","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-MoneyTrack"},{"id":"3f8e28b85545409886883c36baa08fd3","title":"音乐应用模板","desc":"学习歌单、曲目选择与播放页面的状态组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"社交与内容","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Music"},{"id":"9512414aea8b43e6986a2eb4b1809c14","title":"绘画应用模板","desc":"学习画板工具、配色与作品列表的组件组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"工具应用","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Painting"},{"id":"dda65262a11a46c88f3f1e34ce1259bd","title":"月子中心应用模板","desc":"浏览品牌服务、门店、活动和个人中心，学习月子中心模板的页面与数据组织。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-postpartum-carecenter"},{"id":"c3dd3a6d087047cb9567c042c298e465","title":"菜谱应用模板","desc":"学习菜谱分类、食材步骤与收藏页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"餐饮美食","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Recipes"},{"id":"40f63d09aea6416bb80d5db2f0e84337","title":"回收服务应用模板","desc":"学习回收分类、机型选择与估值页面的数据组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Recycling"},{"id":"363ad35249ca4a91af9158905b683786","title":"租房买房应用模板","desc":"学习房源、筛选与地图页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"房产装修","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-rentandbuy"},{"id":"0cc14be171b249f89a00cbea018c5a7f","title":"运动计步应用模板","desc":"学习运动目标、步数与运动记录的页面组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"健康运动","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-StepCount"},{"id":"883f81d0d9d3409b8c4d859f92f05322","title":"外卖应用模板","desc":"学习商家筛选、商品购物车与订单的状态组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"餐饮美食","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Takeaway"},{"id":"605a741b1f134727a53ba4aa513f9cb1","title":"多方式翻译应用模板","desc":"学习语言选择、翻译入口与个人中心的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"工具应用","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Translation"},{"id":"834ad5d3b5384e04a5f151878a8eacae","title":"旅游攻略应用模板","desc":"学习城市攻略、景点详情与行程页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-TravelGuide"},{"id":"94527e61bf8a4adaa11259fca3d9050f","title":"天气应用模板","desc":"学习城市、天气趋势与主题页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Weather"},{"id":"051a60592d9e4db8b9be57f95aa14bf4","title":"政务医保元服务模板","desc":"学习医保服务入口、本地回退与页面路由的组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"政务服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-AdministrativeAffairs"},{"id":"e717a21e6cff401c8d32bbf98be91f4f","title":"航空出行元服务模板","desc":"学习航班列表、行程与个人中心的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-airtrip"},{"id":"426ef5ee304b4e96a31069e0abe5d54a","title":"艺术培训元服务模板","desc":"学习课程、课时与打卡页面的模块化组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"教育学习","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-ArtTraining"},{"id":"569782af9f3b4ad394202243d6c4a5b9","title":"综合商城元服务模板","desc":"学习商品分类、详情与购物车的状态组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"商城购物","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-AtomicMall"},{"id":"61e1730eee31474dbf3187ed23c0938c","title":"餐饮点餐元服务模板","desc":"学习菜品分类、购物与订单页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"餐饮美食","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-CateringOrders"},{"id":"02849980642847bb8c2aa85911937c17","title":"商务会务元服务模板","desc":"学习会议列表、议程与日历入口的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"商务会务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-conference"},{"id":"0d2afbc1956f4b788851807417464d80","title":"优惠券元服务模板","desc":"学习优惠券列表、门槛与选券状态的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"商城购物","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-CouponsModule"},{"id":"d23719a4ed444f21a1429efa594a5ad9","title":"健身房元服务模板","desc":"学习场馆课程、时段预约与个人中心的数据组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"健康运动","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-FitnessCenter"},{"id":"2d042c2c7ecb45e6971332e8922e2732","title":"家居装修应用模板","desc":"学习装修案例、设计师与预约表单的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"房产装修","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-home-decoration"},{"id":"a177a235fbea4689b00ca3a055cb5b05","title":"家政服务元服务模板","desc":"学习家政分类、服务列表和详情的组件化组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-HouseholdService"},{"id":"08b2e355238c49fb94509a169e392d85","title":"美业预约元服务模板","desc":"学习门店服务、预约入口与个人中心的数据组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"生活服务","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-LifeBeauty"},{"id":"9c46c1a971eb4812b4c9777a43fa9355","title":"医院挂号元服务模板","desc":"学习医院服务、挂号入口与就诊人页面的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"医疗健康","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-MedicalCare"},{"id":"e363990eae574143871d8deb5a0b7680","title":"地铁出行元服务模板","desc":"浏览站点、路线和乘车码等端侧演示页面，学习地铁出行模板的模块与数据组织。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-metro"},{"id":"4ad5f0196eaf424984a7651fb2f2a67f","title":"博物馆票务元服务模板","desc":"学习场馆介绍、展览预约与预订列表的页面组织，可按需进行二次开发。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-MuseumTicket"},{"id":"077d408e566f47daae0dee45ef1a4dad","title":"新闻元服务模板","desc":"浏览新闻与视频页面，理解本地 Mock 数据、详情和个人中心的组织。","duration":"30min","level":"入门","scene":"社交与内容","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-news"},{"id":"62eabddb592249b19a2b6a48049e24bd","title":"停车出行元服务模板","desc":"学习停车场列表、找车位与车牌输入的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-Parking"},{"id":"e6945665eebc402095931e5379a0282d","title":"订座排号元服务模板","desc":"学习门店浏览、订座时段与排号页面的数据组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"餐饮美食","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-ReservationQueue"},{"id":"7e3db6157a1b457aa267de9ac2106633","title":"课程助手元服务模板","desc":"学习课程表、签到与学期设置的页面组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"教育学习","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-SchoolLife"},{"id":"479a0a8f4629433b85aad98e690144cf","title":"购物中心元服务模板","desc":"学习商场服务入口、会员码与个人中心的模块组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"商城购物","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-ShoppingMall"},{"id":"7e6635166fb1484baee4dda2817b1d73","title":"相亲交友元服务模板","desc":"学习推荐用户、活动与动态列表的数据和页面组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"社交与内容","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-SocialDating"},{"id":"fb93f5db588c46b9a2219c22586be056","title":"景区服务元服务模板","desc":"学习景区介绍、票务页面与游记的模块化组织，基于现有 ArkTS/ArkUI 工程完成业务定制。","duration":"30min","level":"入门","scene":"出行交通","tags":["ArkTS","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-TouristAttraction"},{"id":"64997274f2cd4fb2b82e83d48bf0240e","title":"树洞留言墙：鸿蒙端云一体实践","desc":"用 ArkTS、FunctionGraph 和 RDS for MySQL 构建支持匿名留言、主题论坛与管理员后台的端云一体化社区应用，掌握云函数规范、网关配置与中文编码处理。","duration":">=120min","level":"进阶","scene":"社交与内容","tags":["APIG","ArkTS","云函数","端云同步","ArkUI","数据持久化"],"repo":"https://gitcode.com/harmony-practice-center/treehole.git"},{"id":"6e4e0ea379ff46d28ff0272eb3abd139","title":"记忆翻牌","desc":"ArkTS / ArkUI 构建的纯端侧记忆翻牌配对游戏：三档难度、6 种几何图形 × 8 种颜色、Canvas 零素材牌面、3D 翻牌与消除动画、计时步数与最佳记录持久化，无需云端依赖。","duration":"30min","level":"入门","scene":"游戏娱乐","tags":["ArkTS","Grid/Flex","动画","状态管理","ArkUI","Canvas"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-memory-card-game.git"},{"id":"e54e48e7b41e436891230c813e855fad","title":"番茄钟森林养成：端侧开发","desc":"用 ArkTS 与 ArkUI 构建番茄钟森林养成应用，掌握状态管理、计时状态机、Preferences 持久化与 Ability 生命周期监听，全程离线运行。","duration":">=60min","level":"入门","scene":"工具应用","tags":["ArkTS","Preferences","ArkUI"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-tomato-timer.git"},{"id":"b683f125429640ac8e67ef50917bf72e","title":"鸿蒙房贷计算器：还款计算与可视化","desc":"使用 ArkTS 和 ArkUI 构建一个纯本地的 HarmonyOS 房贷计算器应用，支持商业贷款、公积金贷款和组合贷款的等额本息/等额本金计算，包含还款明细、Canvas 环形图/趋势图可视化、历史记录和方案对比功能。","duration":"30min","level":"入门","scene":"金融理财","tags":["ArkTS","MVVM","Preferences","金融工具","ArkUI","Canvas"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-mortgage-calculator.git"},{"id":"c092d00a50af4118aeff8be1b15a1bd3","title":"饮水记录","desc":"ArkTS 构建的纯端侧饮水记录 App：6 档快速添加、Canvas 进度环与 7 天图表、可配置前台提醒、Preferences 本地持久化。数据仅存本机，无云端、账号、网络与敏感权限依赖。","duration":"30min","level":"入门","scene":"健康运动","tags":["@StorageLink","ArkTS","Preferences","ArkUI","Canvas"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-drink-record.git"},{"id":"a159512746d64f24939d946ed57aeb75","title":"月光邮局：AI 辅助开发鸿蒙祝福视频应用","desc":"从一句祝福到一段真实视频：用 ArkTS 与 ArkUI 构建制作流程，分离音乐试听与选择，使用 Canvas 分层动画和本地 H.264 编码生成 MP4，并保存到系统相册。复盘音乐试听与成片效果两项优化。","duration":"30min","level":"入门","scene":"工具应用","tags":["ArkTS","媒体播放","ArkUI","Canvas","AI算法"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-Moonlight-Post.git"},{"id":"aaeb4aff11ae4a4bb06601bc502d7dde","title":"鸿蒙五子棋：双人对战与 AI 博弈","desc":"使用 ArkTS 和 ArkUI 构建一个支持双人本地对战和智能 AI 对战的 HarmonyOS 五子棋应用，涵盖棋盘逻辑、Minimax + Alpha-Beta 剪枝 AI、状态管理和美化 UI。","duration":"30min","level":"入门","scene":"游戏娱乐","tags":["Alpha-Beta剪枝","ArkTS","Minimax","游戏开发","ArkUI","Canvas"],"repo":"https://gitcode.com/harmony-practice-center/HarmonyOS-APP-gomoku.git"}]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var cases = JSON.parse(document.getElementById("data").textContent);
+  var DUR_LABEL = { "30min": "30 分钟", ">=60min": "60 分钟+", ">=120min": "120 分钟+" };
+  var DUR_RANK = { "30min": 1, ">=60min": 2, ">=120min": 3 };
+  var LV_RANK = { "入门": 1, "进阶": 2 };
+  var CASE_BASE = "https://harmonybp.developer.huaweicloud.com/cases/";
+
+  var state = { q: "", scene: "", level: "", duration: "", tag: "", sort: "default" };
+
+  function repoUrl(c) { return c.repo ? c.repo.replace(/\.git$/, "") : ""; }
+
+  function uniqCount(sel) {
+    var seen = Object.create(null), n = 0;
+    cases.forEach(function (c) { sel(c).forEach(function (v) { if (v && !seen[v]) { seen[v] = 1; n++; } }); });
+    return n;
+  }
+  document.getElementById("sTotal").textContent = cases.length;
+  document.getElementById("sRepos").textContent = cases.filter(function (c) { return c.repo; }).length;
+  document.getElementById("sTags").textContent = uniqCount(function (c) { return c.tags; });
+  document.getElementById("sScene").textContent = uniqCount(function (c) { return [c.scene]; });
+  document.getElementById("all").textContent = cases.length;
+
+  function buildFacet(host, key, values, label) {
+    values.forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "chip";
+      b.type = "button";
+      b.dataset.key = key;
+      b.dataset.value = v;
+      b.innerHTML = label(v) + "<b>" + countFor(key, v) + "</b>";
+      b.addEventListener("click", function () {
+        state[key] = state[key] === v ? "" : v;
+        syncChips();
+        render();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function countFor(key, v) {
+    return cases.filter(function (c) {
+      if (key === "tag") return c.tags.indexOf(v) >= 0;
+      return (c[key] || "") === v;
+    }).length;
+  }
+
+  function facetValues(key) {
+    var seen = Object.create(null), out = [];
+    cases.forEach(function (c) {
+      var vs = key === "tag" ? c.tags : [c[key]];
+      vs.forEach(function (v) { if (v && !seen[v]) { seen[v] = 1; out.push(v); } });
+    });
+    return out;
+  }
+
+  var sceneVals = facetValues("scene");
+  var levelVals = ["入门", "进阶"];
+  var durVals = ["30min", ">=60min", ">=120min"];
+  var tagVals = facetValues("tag").sort(function (a, b) {
+    return countFor("tag", b) - countFor("tag", a) || a.localeCompare(b, "zh");
+  });
+
+  buildFacet(document.getElementById("facetScene"), "scene", sceneVals, function (v) { return v; });
+  buildFacet(document.getElementById("facetLevel"), "level", levelVals, function (v) { return v; });
+  buildFacet(document.getElementById("facetDuration"), "duration", durVals, function (v) { return DUR_LABEL[v] || v; });
+  buildFacet(document.getElementById("facetTag"), "tag", tagVals, function (v) { return v; });
+
+  function syncChips() {
+    [].forEach.call(document.querySelectorAll(".chip"), function (b) {
+      b.classList.toggle("on", state[b.dataset.key] === b.dataset.value);
+    });
+    var dirty = state.scene || state.level || state.duration || state.tag || state.q;
+    document.getElementById("reset").hidden = !dirty;
+  }
+
+  function matches(c) {
+    if (state.scene && c.scene !== state.scene) return false;
+    if (state.level && c.level !== state.level) return false;
+    if (state.duration && c.duration !== state.duration) return false;
+    if (state.tag && c.tags.indexOf(state.tag) < 0) return false;
+    if (state.q) {
+      var hay = (c.title + " " + c.desc + " " + c.tags.join(" ") + " " + c.scene + " " + c.level).toLowerCase();
+      var parts = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < parts.length; i++) if (hay.indexOf(parts[i]) < 0) return false;
+    }
+    return true;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+    });
+  }
+
+  function render() {
+    var list = cases.filter(matches);
+    var sort = state.sort;
+    if (sort === "title") list = list.slice().sort(function (a, b) { return a.title.localeCompare(b.title, "zh"); });
+    else if (sort === "level") list = list.slice().sort(function (a, b) { return (LV_RANK[b.level] || 0) - (LV_RANK[a.level] || 0); });
+    else if (sort === "duration") list = list.slice().sort(function (a, b) { return (DUR_RANK[b.duration] || 0) - (DUR_RANK[a.duration] || 0); });
+
+    var grid = document.getElementById("grid");
+    grid.innerHTML = list.map(function (c) {
+      var repo = repoUrl(c);
+      return '<article>' +
+        '<div class="card-top">' +
+          '<span class="badge lv-' + esc(c.level) + '">' + esc(c.level || "未标注") + '</span>' +
+          '<span class="badge dur">' + esc(DUR_LABEL[c.duration] || c.duration || "—") + '</span>' +
+          '<span class="scene">' + esc(c.scene || "通用") + '</span>' +
+        '</div>' +
+        '<h2><a href="' + CASE_BASE + esc(c.id) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a></h2>' +
+        '<p class="desc">' + esc(c.desc) + '</p>' +
+        '<div class="tags">' + c.tags.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + '</div>' +
+        '<div class="actions">' +
+          '<a class="primary" href="' + CASE_BASE + esc(c.id) + '" target="_blank" rel="noopener">看案例详情</a>' +
+          (repo ? '<a href="' + esc(repo) + '" target="_blank" rel="noopener">打开代码仓</a>' : '') +
+        '</div>' +
+      '</article>';
+    }).join("");
+
+    document.getElementById("shown").textContent = list.length;
+    document.getElementById("empty").hidden = list.length > 0;
+  }
+
+  var t = null;
+  document.getElementById("q").addEventListener("input", function (e) {
+    var v = e.target.value;
+    clearTimeout(t);
+    t = setTimeout(function () { state.q = v.trim(); syncChips(); render(); }, 120);
+  });
+
+  document.getElementById("sort").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-sort]");
+    if (!b) return;
+    state.sort = b.dataset.sort;
+    [].forEach.call(this.querySelectorAll("button"), function (x) { x.classList.toggle("on", x === b); });
+    render();
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    state = { q: "", scene: "", level: "", duration: "", tag: "", sort: state.sort };
+    document.getElementById("q").value = "";
+    syncChips();
+    render();
+  });
+
+  syncChips();
+  render();
+})();
+</script>
+</body>
+</html>
